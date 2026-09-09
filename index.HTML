@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Meta Business Suite — شركة الراضي العقارية</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary: #172f70;
+  --primary-hover: #122559;
+  --primary2: #284b9b;
+  --accent: #19a66a;
+  --danger: #d9485f;
+  --warning: #c58b18;
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface2: #f8faff;
+  --text: #172033;
+  --muted: #748097;
+  --border: #e6eaf1;
+  --shadow: 0 12px 35px rgba(24,39,75,.08);
+  --sidebar-w: 270px;
+  --radius: 16px;
+}
+[data-theme="dark"] {
+  --bg: #0d1422;
+  --surface: #121c2d;
+  --surface2: #172235;
+  --text: #edf2fb;
+  --muted: #98a6bd;
+  --border: #27344a;
+  --shadow: 0 15px 40px rgba(0,0,0,.24);
+}
+* { box-sizing: border-box; font-family: inherit; }
+html, body { margin: 0; min-height: 100%; font-family: Inter, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; border: none; background: none; }
+
+.app { min-height: 100vh; display: flex; }
+.sidebar { position: fixed; z-index: 30; right: 0; top: 0; bottom: 0; width: var(--sidebar-w); background: var(--surface); border-left: 1px solid var(--border); display: flex; flex-direction: column; transition: transform .25s ease; }
+.brand { height: 75px; padding: 18px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, var(--primary), var(--primary2)); display: grid; place-items: center; color: #fff; box-shadow: 0 6px 16px rgba(23,47,112,.25); }
+.brand strong { font-size: 16px; display: block; }
+.brand small { color: var(--muted); font-size: 11px; }
+
+.nav { padding: 12px; overflow-y: auto; flex: 1; }
+.nav-title { font-size: 11px; color: var(--muted); padding: 10px 10px 4px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.nav button { width: 100%; color: var(--text); display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; margin: 2px 0; text-align: right; transition: all .2s; font-size: 13.5px; font-weight: 600; }
+.nav button:hover { background: var(--surface2); }
+.nav button.active { background: rgba(40,75,155,.1); color: var(--primary2); font-weight: 800; }
+.nav button i { width: 18px; height: 18px; stroke-width: 2; }
+.side-bottom { padding: 12px; border-top: 1px solid var(--border); }
+
+.main { margin-right: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; transition: margin-right .25s ease; }
+.topbar { height: 75px; position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 24px; }
+.menu-mobile { display: none; }
+.search { flex: 1; max-width: 480px; position: relative; }
+.search input { width: 100%; height: 42px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 10px; padding: 0 40px 0 70px; outline: none; font-size: 13.5px; }
+.search svg { position: absolute; right: 12px; top: 12px; color: var(--muted); width: 18px; }
+.kbd { position: absolute; left: 10px; top: 9px; border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; color: var(--muted); font-size: 10px; background: var(--surface); }
+
+.top-actions { margin-right: auto; display: flex; gap: 8px; align-items: center; }
+.icon-btn { width: 40px; height: 40px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; display: grid; place-items: center; position: relative; transition: background .2s; }
+.icon-btn:hover { background: var(--surface2); }
+.dot { position: absolute; top: 6px; left: 6px; width: 8px; height: 8px; background: var(--danger); border-radius: 50%; border: 2px solid var(--surface); }
+.user { display: flex; align-items: center; gap: 10px; padding-right: 8px; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #dbe5ff, #aebff0); display: grid; place-items: center; color: var(--primary); font-weight: 900; font-size: 14px; }
+
+.content { padding: 24px; max-width: 1600px; margin: 0 auto; width: 100%; }
+.page { display: none; }
+.page.active { display: block; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; margin-bottom: 20px; }
+.page-head h1 { margin: 0 0 4px; font-size: 24px; font-weight: 800; }
+.page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 14px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13px; transition: all .2s; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.05); }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-hover); }
+.btn-success { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn svg { width: 16px; height: 16px; }
+
+.grid { display: grid; gap: 16px; }
+.stats { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); position: relative; }
+.stat .ico { width: 38px; height: 38px; border-radius: 10px; background: rgba(40,75,155,.1); color: var(--primary2); display: grid; place-items: center; margin-bottom: 12px; }
+.stat .num { font-size: 24px; font-weight: 900; }
+.stat .label { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.stat .trend { font-size: 11px; margin-top: 8px; color: var(--accent); font-weight: 700; }
+
+.cols2 { grid-template-columns: 1.4fr 1fr; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.card-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+.muted { color: var(--muted); }
+
+.chartbox { height: 260px; position: relative; }
+.quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.quick .btn { min-height: 65px; flex-direction: column; gap: 6px; font-size: 12px; }
+
+.activity { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: center; }
+.activity:last-child { border: 0; }
+.activity .mini { width: 34px; height: 34px; border-radius: 8px; background: var(--surface2); display: grid; place-items: center; color: var(--primary2); flex-shrink: 0; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+.table { width: 100%; border-collapse: collapse; min-width: 800px; }
+.table th, .table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: right; vertical-align: middle; font-size: 13px; }
+.table th { font-size: 11.5px; color: var(--muted); background: var(--surface2); font-weight: 800; }
+.table tr:last-child td { border-bottom: 0; }
+.thumb { width: 48px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--surface2); }
+.badge { display: inline-flex; padding: 4px 8px; border-radius: 99px; background: var(--surface2); font-size: 10.5px; font-weight: 800; }
+.badge.green { color: #087a4c; background: rgba(25,166,106,.11); }
+.badge.red { color: #ad3146; background: rgba(217,72,95,.11); }
+.badge.blue { color: var(--primary2); background: rgba(40,75,155,.11); }
+.row-actions { display: flex; gap: 5px; }
+.small-btn { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; display: grid; place-items: center; }
+.small-btn:hover { background: var(--surface2); }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.full { grid-column: 1/-1; }
+.field label { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.field input, .field textarea, .field select { width: 100%; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 10px; padding: 10px 12px; outline: none; font-size: 13px; }
+.field textarea { resize: vertical; min-height: 110px; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary2); box-shadow: 0 0 0 3px rgba(40,75,155,.08); }
+
+/* Meta Composer Style Toolbar */
+.composer-toolbar { display: flex; gap: 6px; padding: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.composer-btn { padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; color: var(--text); background: var(--surface); border: 1px solid var(--border); }
+.composer-btn:hover { background: var(--surface2); }
+
+.media-drop { border: 2px dashed var(--border); border-radius: 12px; padding: 20px; text-align: center; background: var(--surface2); }
+.preview-container { margin-top: 10px; display: none; position: relative; text-align: center; }
+.preview-container img, .preview-container video { max-width: 100%; max-height: 280px; border-radius: 10px; }
+.remove-media { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--danger); color: #fff; display: grid; place-items: center; }
+
+/* Real Progress Bar */
+.progress-box { margin-top: 15px; padding: 14px; border-radius: 12px; background: var(--surface2); border: 1px solid var(--border); display: none; }
+.progress-header { display: flex; justify-content: space-between; font-weight: 800; font-size: 13px; margin-bottom: 8px; }
+.progress-bar-bg { width: 100%; height: 10px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary2), var(--accent)); transition: width .3s ease; }
+
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.filters input, .filters select { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 12.5px; }
+
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty svg { margin-bottom: 8px; width: 36px; height: 36px; }
+
+.toast-wrap { position: fixed; z-index: 100; left: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
+.toast { min-width: 260px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(0,0,0,.15); padding: 12px 14px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.toast.success svg { color: var(--accent); }
+.toast.error svg { color: var(--danger); }
+
+.overlay { position: fixed; inset: 0; background: rgba(8,15,29,.48); z-index: 60; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+.modal { width: min(600px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 25px 60px rgba(0,0,0,.25); padding: 20px; max-height: 90vh; overflow-y: auto; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.modal-head h3 { margin: 0; font-size: 16px; }
+.close { width: 32px; height: 32px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 8px; display: grid; place-items: center; }
+
+.login { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 20% 20%, rgba(40,75,155,.16), transparent 35%), var(--bg); }
+.login-card { width: min(400px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 26px; box-shadow: 0 20px 50px rgba(22,38,75,.12); }
+.login-brand { text-align: center; margin-bottom: 20px; }
+.login-brand .logo { margin: 0 auto 10px; }
+.login-brand h1 { font-size: 20px; margin: 0 0 4px; font-weight: 800; }
+.login-brand p { color: var(--muted); margin: 0; font-size: 12.5px; }
+.login .field { margin-bottom: 12px; }
+.error { color: var(--danger); background: rgba(217,72,95,.09); padding: 10px; border-radius: 8px; margin-top: 10px; display: none; font-size: 12.5px; font-weight: 700; }
+
+.command { position: fixed; inset: 0; z-index: 80; background: rgba(8,15,29,.5); display: none; align-items: flex-start; justify-content: center; padding-top: 12vh; backdrop-filter: blur(4px); }
+.command-box { width: min(650px, calc(100% - 30px)); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 25px 70px rgba(0,0,0,.3); }
+.command-box input { width: 100%; border: 0; border-bottom: 1px solid var(--border); padding: 16px 18px; background: transparent; color: var(--text); outline: 0; font-size: 15px; }
+.results { max-height: 50vh; overflow-y: auto; }
+.result { padding: 12px 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13.5px; }
+.result:hover { background: var(--surface2); }
+
+.mobile-overlay { display: none; }
+@media(max-width: 1100px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .cols2 { grid-template-columns: 1fr; }
+  .quick { grid-template-columns: repeat(3, 1fr); }
+}
+@media(max-width: 800px) {
+  .sidebar { transform: translateX(100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-right: 0; }
+  .menu-mobile { display: grid; }
+  .mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 25; }
+  .mobile-overlay.show { display: block; }
+  .topbar { padding: 0 16px; height: 65px; }
+  .user span { display: none; }
+  .content { padding: 16px; }
+  .page-head { flex-direction: column; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .quick { grid-template-columns: 1fr 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .search { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="logo"><i data-lucide="building-2"></i></div>
+      <h1>شركة الراضي العقارية</h1>
+      <p>منصة الإدارة وإدارة المحتوى SaaS</p>
+    </div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username" placeholder="admin@example.com"></div>
+    <div class="field"><label>كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:6px" onclick="adminLogin()"><i data-lucide="log-in"></i> تسجيل الدخول</button>
+    <div id="authError" class="error"></div>
+  </div>
+</div>
+
+<div id="app" class="app" style="display:none">
+  <div id="mobileOverlay" class="mobile-overlay" onclick="toggleSidebar(false)"></div>
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="logo"><i data-lucide="building-2"></i></div>
+      <div><strong>شركة الراضي</strong><small>Meta Business Manager</small></div>
+    </div>
+    <nav class="nav">
+      <div class="nav-title">الرئيسية</div>
+      <button class="active" data-page="dashboard"><i data-lucide="layout-dashboard"></i> الرئيسية</button>
+      
+      <div class="nav-title">إدارة العقارات والمشاريع</div>
+      <button data-page="properties"><i data-lucide="house"></i> العقارات</button>
+      <button data-page="property-form"><i data-lucide="plus-square"></i> إضافة عقار</button>
+      <button data-page="projects"><i data-lucide="landmark"></i> المشاريع</button>
+
+      <div class="nav-title">المحتوى والمنشورات</div>
+      <button data-page="posts"><i data-lucide="newspaper"></i> جميع المنشورات</button>
+      <button data-page="post-form"><i data-lucide="square-pen"></i> إنشاء منشور جديد</button>
+      <button data-page="comments"><i data-lucide="messages-square"></i> إدارة التعليقات</button>
+
+      <div class="nav-title">العملاء والتشغيل</div>
+      <button data-page="leads"><i data-lucide="users-round"></i> العملاء CRM</button>
+      <button data-page="tasks"><i data-lucide="list-checks"></i> المهام والتقويم</button>
+      <button data-page="analytics"><i data-lucide="chart-no-axes-combined"></i> الإحصائيات</button>
+      <button data-page="media"><i data-lucide="images"></i> المكتبة الإعلامية</button>
+
+      <div class="nav-title">النظام</div>
+      <button data-page="notifications"><i data-lucide="bell-ring"></i> الإشعارات</button>
+      <button data-page="users"><i data-lucide="shield-check"></i> المستخدمون والنشاط</button>
+      <button data-page="settings"><i data-lucide="settings-2"></i> الإعدادات</button>
+    </nav>
+    <div class="side-bottom"><button class="btn btn-danger" style="width:100%" onclick="adminLogout()"><i data-lucide="log-out"></i> تسجيل الخروج</button></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-mobile" onclick="toggleSidebar(true)"><i data-lucide="menu"></i></button>
+      <div class="search"><i data-lucide="search"></i><input id="globalSearch" placeholder="ابحث في العقارات والعملاء والمنشورات..." oninput="globalSearch(this.value)"><span class="kbd">Ctrl K</span></div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="openCommand()"><i data-lucide="search"></i></button>
+        <button class="icon-btn" onclick="navigate('notifications')"><i data-lucide="bell"></i><span class="dot"></span></button>
+        <button class="icon-btn" onclick="toggleTheme()"><i data-lucide="sun-moon"></i></button>
+      </div>
+      <div class="user"><div class="avatar" id="avatar">م</div><span><strong id="userInfo">المشرف</strong><small class="muted" style="display:block">Super Admin</small></span></div>
+    </header>
+
+    <section class="content">
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-head">
+          <div><h1 id="welcomeGreeting">صباح الخير، المدير</h1><p id="todayDateStr">ملخص أداء شركة الراضي العقارية اليوم.</p></div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="navigate('post-form')"><i data-lucide="plus"></i> إنشاء منشور</button>
+            <button class="btn" onclick="navigate('property-form')"><i data-lucide="house-plus"></i> إضافة عقار</button>
+            <button class="btn" onclick="askSmartAssistant()"><i data-lucide="sparkles"></i> المساعد الذكي</button>
+          </div>
+        </div>
+
+        <div class="grid stats">
+          <div class="stat"><div class="ico"><i data-lucide="house"></i></div><div class="num" id="sProperties">—</div><div class="label">إجمالي العقارات</div><div class="trend">من Database</div></div>
+          <div class="stat"><div class="ico"><i data-lucide="badge-check"></i></div><div class="num" id="sAvailable">—</div><div class="label">العقارات المتاحة</div><div class="trend">جاهزة للبيع/الإيجار</div></div>
+          <div class="stat"><div class="ico"><i data-lucide="newspaper"></i></div><div class="num" id="sPosts">—</div><div class="label">المنشورات</div><div class="trend">جدول posts</div></div>
+          <div class="stat"><div class="ico"><i data-lucide="users"></i></div><div class="num" id="sLeads">—</div><div class="label">العملاء المحتملون</div><div class="trend">طلبات CRM</div></div>
+        </div>
+
+        <div class="grid cols2">
+          <div class="card"><div class="card-head"><h3>Performance Overview — المشاهدات</h3><span class="badge blue">آخر 7 أيام</span></div><div class="chartbox"><canvas id="viewsChart"></canvas></div></div>
+          <div class="card"><div class="card-head"><h3>ماذا لديك اليوم؟</h3><button class="small-btn" onclick="navigate('tasks')"><i data-lucide="arrow-left"></i></button></div><div id="todayTasks"></div></div>
+        </div>
+
+        <div class="card"><div class="card-head"><h3>إجراءات سريعة — Quick Actions</h3></div>
+          <div class="quick">
+            <button class="btn" onclick="navigate('property-form')"><i data-lucide="house-plus"></i> إضافة عقار</button>
+            <button class="btn" onclick="navigate('projects')"><i data-lucide="folder-plus"></i> إضافة مشروع</button>
+            <button class="btn" onclick="navigate('post-form')"><i data-lucide="square-pen"></i> إنشاء منشور</button>
+            <button class="btn" onclick="navigate('leads')"><i data-lucide="user-plus"></i> إضافة عميل</button>
+            <button class="btn" onclick="navigate('tasks')"><i data-lucide="list-plus"></i> إضافة مهمة</button>
+          </div>
+        </div>
+
+        <div class="grid cols2">
+          <div class="card"><div class="card-head"><h3>Recent Activity — النشاطات الحديثة</h3></div><div id="recentActivity"></div></div>
+          <div class="card"><div class="card-head"><h3>أحدث المنشورات</h3><button class="btn" onclick="navigate('posts')">عرض الكل</button></div><div id="latestPosts"></div></div>
+        </div>
+      </div>
+
+      <!-- POSTS MANAGEMENT -->
+      <div id="page-posts" class="page">
+        <div class="page-head"><div><h1>إدارة المحتوى والمنشورات</h1><p>تحكم كامل بنشر الجدولة والمسودات بأسلوب Content Manager.</p></div><button class="btn btn-primary" onclick="navigate('post-form')"><i data-lucide="plus"></i> إنشاء منشور جديد</button></div>
+        <div class="filters">
+          <input id="postSearch" placeholder="بحث في المنشورات..." oninput="renderPosts()">
+          <select id="postStatusFilter" onchange="renderPosts()">
+            <option value="all">كل الحالات</option>
+            <option value="published">منشور</option>
+            <option value="draft">مسودة</option>
+            <option value="scheduled">مجدول</option>
+            <option value="archived">مؤرشف</option>
+          </select>
+        </div>
+        <div class="card"><div id="postsList"></div></div>
+      </div>
+
+      <!-- POST FORM / COMPOSER (META STYLE) -->
+      <div id="page-post-form" class="page">
+        <div class="page-head">
+          <div><h1 id="composerHeading">إنشاء منشور جديد</h1><p>محرر محتوى متكامل مع معاينة مباشرة ونظام رفع آمن.</p></div>
+          <button class="btn" onclick="navigate('posts')"><i data-lucide="arrow-right"></i> العودة للمنشورات</button>
+        </div>
+
+        <div class="grid cols2">
+          <!-- Editor Column -->
+          <div class="card">
+            <input id="editingPostId" type="hidden">
+            
+            <div class="composer-toolbar">
+              <button class="composer-btn" onclick="insertComposerTag('#عقارات_الراضي')"><i data-lucide="hash"></i> وسم</button>
+              <button class="composer-btn" onclick="insertComposerTag('📞 للتواصل: ')"><i data-lucide="phone"></i> اتصال</button>
+              <button class="composer-btn" onclick="insertComposerTag('📍 الموقع: ')"><i data-lucide="map-pin"></i> موقع</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field full"><label>عنوان المنشور</label><input id="postTitle" placeholder="مثال: مشروع عقاري جديد في دمشق"></div>
+              <div class="field full"><label>نص المنشور</label><textarea id="postContent" rows="6" placeholder="اكتب محتوى المنشور هنا..."></textarea></div>
+              <div class="field"><label>نوع المنشور</label>
+                <select id="postType">
+                  <option value="خبر">خبر</option>
+                  <option value="عقار">عقار</option>
+                  <option value="مشروع">مشروع</option>
+                  <option value="إعلان">إعلان</option>
+                  <option value="عرض">عرض</option>
+                  <option value="نصيحة عقارية">نصيحة عقارية</option>
+                  <option value="خبر الشركة">خبر الشركة</option>
+                </select>
+              </div>
+              <div class="field"><label>التصنيف</label>
+                <select id="postCategory">
+                  <option value="أخبار الشركة">أخبار الشركة</option>
+                  <option value="عقارات">عقارات</option>
+                  <option value="مشاريع">مشاريع</option>
+                  <option value="عروض">عروض</option>
+                  <option value="إعلانات">إعلانات</option>
+                </select>
+              </div>
+              <div class="field"><label>الرابط (URL)</label><input id="postLink" type="url" placeholder="https://..."></div>
+              <div class="field"><label>زر الدعوة لمبادرة (CTA)</label>
+                <select id="postCTA">
+                  <option value="">بدون زر</option>
+                  <option value="معرفة المزيد">معرفة المزيد</option>
+                  <option value="تواصل معنا">تواصل معنا</option>
+                  <option value="عرض العقار">عرض العقار</option>
+                  <option value="طلب معلومات">طلب معلومات</option>
+                  <option value="واتساب">واتساب</option>
+                </select>
+              </div>
+              <div class="field full"><label>الوسوم (Tags)</label><input id="postTags" placeholder="عقار، دمشق، شقق"></div>
+              <div class="field"><label>تاريخ ووقت الجدولة (إن وجد)</label><input id="postScheduleDate" type="datetime-local"></div>
+            </div>
+
+            <div class="media-drop" style="margin-top:14px">
+              <i data-lucide="cloud-upload" style="width:28px;height:28px;color:var(--primary2)"></i>
+              <div style="font-weight:800;margin:6px 0 2px">اختيار صورة أو فيديو</div>
+              <div class="muted" style="font-size:11.5px;margin-bottom:10px">يتم ضغط الصور تلقائيًا قبل الرفع.</div>
+              <button class="btn btn-primary" onclick="document.getElementById('mediaFile').click()"><i data-lucide="paperclip"></i> رفع ملف</button>
+              <input id="mediaFile" type="file" accept="image/*,video/*" hidden onchange="handleFileSelect(event)">
+              <div id="previewBox" class="preview-container">
+                <button class="remove-media" onclick="clearMedia()"><i data-lucide="x"></i></button>
+                <div id="previewContent"></div>
+              </div>
+            </div>
+
+            <!-- Real Publishing Progress Pipeline -->
+            <div id="progressBox" class="progress-box">
+              <div class="progress-header"><span id="progressStepText">جاري التجهيز...</span><span id="progressPercent">0%</span></div>
+              <div class="progress-bar-bg"><div id="progressBarFill" class="progress-bar-fill"></div></div>
+            </div>
+
+            <div class="actions" style="margin-top:16px">
+              <button class="btn" onclick="executePublishingPipeline('draft')"><i data-lucide="file-down"></i> حفظ كمسودة</button>
+              <button class="btn" onclick="executePublishingPipeline('scheduled')"><i data-lucide="calendar-clock"></i> جدولة النشر</button>
+              <button class="btn btn-primary" id="btnPublishNow" onclick="executePublishingPipeline('published')"><i data-lucide="send"></i> نشر الآن</button>
+            </div>
+            <div id="postError" class="error"></div>
+          </div>
+
+          <!-- Live Preview Column -->
+          <div class="card">
+            <div class="card-head"><h3>Live Preview — معاينة مباشرة</h3><span class="badge blue">Meta Post Preview</span></div>
+            <div id="postPreviewBox" style="border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface2)">
+              <div class="empty">أدخل بيانات المنشور لمشاهدة المعاينة الحية.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROPERTIES -->
+      <div id="page-properties" class="page">
+        <div class="page-head"><div><h1>المخزون العقاري</h1><p>إدارة العقارات المعروضة والحالات.</p></div><button class="btn btn-primary" onclick="navigate('property-form')"><i data-lucide="plus"></i> إضافة عقار</button></div>
+        <div class="filters">
+          <input id="propertySearch" placeholder="بحث بالاسم أو الموقع..." oninput="renderProperties()">
+          <select id="propertyFilter" onchange="renderProperties()">
+            <option value="all">كل الحالات</option>
+            <option value="متاح">متاح</option>
+            <option value="محجوز">محجوز</option>
+            <option value="مباع">مباع</option>
+            <option value="مؤجر">مؤجر</option>
+          </select>
+        </div>
+        <div class="card"><div id="propertiesList"></div></div>
+      </div>
+
+      <!-- PROPERTY FORM -->
+      <div id="page-property-form" class="page">
+        <div class="page-head"><div><h1 id="propFormTitle">إضافة عقار جديد</h1><p>أدخل كل التفاصيل العقارية وخصائص SEO.</p></div><button class="btn" onclick="navigate('properties')"><i data-lucide="arrow-right"></i> العودة</button></div>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label>اسم العقار</label><input id="propName" placeholder="شقة فاخرة للبيع"></div>
+            <div class="field"><label>نوع العقار</label><select id="propType"><option>شقة</option><option>فيلا</option><option>مكتب</option><option>محل</option><option>أرض</option><option>مشروع</option></select></div>
+            <div class="field"><label>الحالة</label><select id="propStatus"><option>متاح</option><option>محجوز</option><option>مباع</option><option>مؤجر</option></select></div>
+            <div class="field"><label>السعر</label><input id="propPrice" type="number" placeholder="0"></div>
+            <div class="field"><label>العملة</label><select id="propCurrency"><option>USD</option><option>SYP</option><option>EUR</option></select></div>
+            <div class="field"><label>طريقة الدفع</label><input id="propPayment" placeholder="نقدي / تقسيط"></div>
+            <div class="field"><label>المساحة م²</label><input id="propArea" type="number"></div>
+            <div class="field"><label>الغرف</label><input id="propRooms" type="number"></div>
+            <div class="field"><label>الحمامات</label><input id="propBaths" type="number"></div>
+            <div class="field"><label>المدينة</label><input id="propCity" placeholder="دمشق"></div>
+            <div class="field"><label>المنطقة</label><input id="propAreaName" placeholder="المزة"></div>
+            <div class="field full"><label>الوصف</label><textarea id="propDescription"></textarea></div>
+            <div class="field full"><label>المميزات (كل ميزة في سطر)</label><textarea id="propFeatures"></textarea></div>
+            <div class="field"><label>رابط الصورة الرئيسية</label><input id="propImage" type="url"></div>
+            <div class="field"><label>رابط الفيديو</label><input id="propVideo" type="url"></div>
+            <div class="field"><label>الظهور بالموقع</label><select id="propVisible"><option value="true">ظاهر</option><option value="false">مخفي</option></select></div>
+            <div class="field"><label>عقار مميز</label><select id="propFeatured"><option value="false">لا</option><option value="true">نعم</option></select></div>
+          </div>
+          <div class="actions" style="margin-top:16px"><button class="btn btn-primary" onclick="saveProperty()"><i data-lucide="save"></i> حفظ العقار</button></div>
+          <div id="propertyError" class="error"></div>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div id="page-projects" class="page">
+        <div class="page-head"><div><h1>المشاريع العقارية</h1><p>إدارة المشاريع الكبرى.</p></div></div>
+        <div class="card"><div id="projectsList"></div></div>
+      </div>
+
+      <!-- LEADS / CRM -->
+      <div id="page-leads" class="page">
+        <div class="page-head"><div><h1>إدارة العملاء وطلبات التواصل (CRM)</h1><p>سجل العملاء المهتمين والمتابعات.</p></div></div>
+        <div class="card"><div id="leadsList"></div></div>
+      </div>
+
+      <!-- COMMENTS -->
+      <div id="page-comments" class="page">
+        <div class="page-head"><div><h1>إدارة التعليقات</h1><p>مراجعة التعليقات على المنشورات.</p></div></div>
+        <div class="card"><div id="commentsList"></div></div>
+      </div>
+
+      <!-- TASKS -->
+      <div id="page-tasks" class="page">
+        <div class="page-head"><div><h1>مهامي اليوم والتقويم</h1><p id="taskFullDate"></p></div><button class="btn btn-primary" onclick="openAddTaskModal()"><i data-lucide="plus"></i> إضافة مهمة</button></div>
+        <div class="card"><div id="tasksList"></div></div>
+      </div>
+
+      <!-- ANALYTICS -->
+      <div id="page-analytics" class="page">
+        <div class="page-head"><div><h1>الإحصائيات والتحليلات</h1><p>أداء المحتوى والعقارات.</p></div></div>
+        <div class="card"><div class="chartbox"><canvas id="analyticsChart"></canvas></div></div>
+      </div>
+
+      <!-- MEDIA LIBRARY -->
+      <div id="page-media" class="page">
+        <div class="page-head"><div><h1>المكتبة الإعلامية</h1><p>الصور والفيديوهات المرفوعة.</p></div></div>
+        <div class="card"><div id="mediaList"></div></div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div id="page-notifications" class="page">
+        <div class="page-head"><div><h1>مركز الإشعارات</h1><p>تنبيهات النظام والمتابعات.</p></div></div>
+        <div class="card"><div id="notificationsList"></div></div>
+      </div>
+
+      <!-- USERS & AUDIT -->
+      <div id="page-users" class="page">
+        <div class="page-head"><div><h1>المستخدمون وسجل النشاطات</h1><p>الصلاحيات و Audit Logs.</p></div></div>
+        <div class="card"><div id="usersList"></div></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="page-settings" class="page">
+        <div class="page-head"><div><h1>الإعدادات العامة</h1><p>تخصيص اللوحة والتفضيلات.</p></div></div>
+        <div class="card">
+          <div class="form-grid">
+            <div class="field"><label>المظهر</label><select onchange="setTheme(this.value)"><option value="light">فاتح (Light)</option><option value="dark">داكن (Dark)</option></select></div>
+            <div class="field"><label>اسم الشركة</label><input value="شركة الراضي العقارية" readonly></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<!-- Modal Overlay -->
+<div id="modalOverlay" class="overlay" onclick="if(event.target===this)closeModal()"><div id="modal" class="modal"></div></div>
+
+<!-- Search Command Center (Ctrl+K) -->
+<div id="command" class="command" onclick="if(event.target===this)closeCommand()"><div class="command-box"><input id="commandInput" placeholder="ابحث في النظام... (عقارات، منشورات، عملاء)"><div id="commandResults" class="results"></div></div></div>
+
+<!-- Toast Wrap -->
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+const SUPABASE_URL = "https://iqlnvkbgmmtapmlfuaxw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_NIMH3KjGPJuwedFMNlwtKw__Vl8IjoV";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// New post media only. The legacy posts-media bucket remains untouched for old posts.
+const BUCKET_NAME = "posts-media";
+
+let selectedFile = null, currentMediaUrl = null, currentMediaType = "none";
+let posts = [], properties = [], projects = [], leads = [], comments = [];
+let currentPropertyId = null, viewsChart = null, analyticsChart = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));
+function icon(name) { return `<i data-lucide="${name}"></i>`; }
+function refreshIcons() { if(window.lucide) lucide.createIcons(); }
+
+function toast(msg, type="success") {
+  const d = document.createElement("div");
+  d.className = "toast " + type;
+  d.innerHTML = icon(type==="error" ? "circle-alert" : "circle-check") + `<span>${esc(msg)}</span>`;
+  $("toastWrap").appendChild(d);
+  refreshIcons();
+  setTimeout(() => d.remove(), 3500);
+}
+
+function showErr(id, msg) {
+  const e = $(id); if(!e) return;
+  e.textContent = msg;
+  e.style.display = msg ? "block" : "none";
+}
+
+function toggleSidebar(show) {
+  $("sidebar").classList.toggle("open", show);
+  $("mobileOverlay").classList.toggle("show", show);
+}
+
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("ra-theme", t);
+}
+setTheme(localStorage.getItem("ra-theme") || "light");
+
+function toggleTheme() {
+  setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+}
+
+function navigate(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const target = $("page-" + page);
+  if(target) target.classList.add("active");
+  document.querySelectorAll(".nav button[data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+
+  if(page === "dashboard") loadDashboard();
+  if(page === "posts") loadPosts();
+  if(page === "properties") loadProperties();
+  if(page === "projects") loadProjects();
+  if(page === "leads") loadLeads();
+  if(page === "comments") loadComments();
+  if(page === "tasks") loadTasks();
+  if(page === "analytics") loadAnalytics();
+  if(page === "media") loadMedia();
+  if(page === "notifications") loadNotifications();
+  if(page === "users") loadUsers();
+
+  toggleSidebar(false);
+  refreshIcons();
+}
+
+document.querySelectorAll(".nav button[data-page]").forEach(b => {
+  b.addEventListener("click", () => navigate(b.dataset.page));
+});
+
+/* Auth System */
+async function adminLogin() {
+  showErr("authError", "");
+  const email = $("adminEmail").value.trim(), password = $("adminPassword").value;
+  if(!email || !password) return showErr("authError", "يرجى أدخال البريد وكلمة المرور.");
+  try {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if(error) throw error;
+    await checkAdminSession();
+  } catch(e) {
+    showErr("authError", "فشل تسجيل الدخول: " + e.message);
+  }
+}
+
+async function adminLogout() {
+  await sb.auth.signOut();
+  location.reload();
+}
+
+async function checkAdminSession() {
+  const { data: { user } } = await sb.auth.getUser();
+  if(user) {
+    $("loginView").style.display = "none";
+    $("app").style.display = "flex";
+    $("userInfo").textContent = user.email || "المشرف";
+    $("avatar").textContent = (user.email || "م").charAt(0).toUpperCase();
+    loadDashboard();
+  } else {
+    $("loginView").style.display = "grid";
+    $("app").style.display = "none";
+  }
+  refreshIcons();
+}
+
+/* Database Helpers without Fake Data Fallback */
+async function safeSelect(table, select="*", order="created_at") {
+  try {
+    let q = sb.from(table).select(select);
+    if(order) q = q.order(order, { ascending: false });
+    const r = await q;
+    if(r.error) throw r.error;
+    return r.data || [];
+  } catch(e) {
+    return null; // Null means table missing or RLS error
+  }
+}
+
+function formatDate(v) {
+  if(!v) return "—";
+  try { return new Date(v).toLocaleString("ar-SY", { dateStyle: "medium", timeStyle: "short" }); }
+  catch { return v; }
+}
+
+/* Dashboard */
+async function loadDashboard() {
+  posts = await safeSelect("posts", "*", "created_at") || [];
+  properties = await safeSelect("properties", "*", "created_at") || [];
+  projects = await safeSelect("projects", "*", "created_at") || [];
+  leads = await safeSelect("leads", "*", "created_at") || [];
+
+  $("sProperties").textContent = properties.length || "0";
+  $("sAvailable").textContent = properties.filter(p => String(p.status||"").includes("متاح")).length || "0";
+  $("sPosts").textContent = posts.length || "0";
+  $("sLeads").textContent = leads ? leads.length : "غير متاح";
+
+  const now = new Date();
+  $("todayDateStr").textContent = now.toLocaleDateString("ar-SY", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+
+  renderDashboardChart(posts);
+  renderRecentActivity();
+  renderLatestPosts();
+  renderTodayTasks();
+  refreshIcons();
+}
+
+function renderDashboardChart(data) {
+  const ctx = $("viewsChart").getContext("2d");
+  if(viewsChart) viewsChart.destroy();
+  const days = [];
+  for(let i=6; i>=0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push(d.toLocaleDateString("ar", { weekday: "short" }));
+  }
+  viewsChart = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: days,
+      datasets: [{
+        label: "المشاهدات",
+        data: days.map((_, i) => data.reduce((sum, p) => {
+          const dt = new Date(p.created_at || Date.now());
+          const target = new Date(); target.setDate(target.getDate() - (6 - i));
+          return dt.toDateString() === target.toDateString() ? sum + Number(p.views_count||0) : sum;
+        }, 0)),
+        borderColor: "#284b9b",
+        backgroundColor: "rgba(40,75,155,0.08)",
+        tension: 0.3,
+        fill: true
+      }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+  });
+}
+
+function renderRecentActivity() {
+  const arr = posts.slice(0, 4);
+  $("recentActivity").innerHTML = arr.length ? arr.map(p => `
+    <div class="activity">
+      <div class="mini">${icon("newspaper")}</div>
+      <div><strong>تم نشر/تحديث منشور: ${esc(p.title||"بدون عنوان")}</strong><div class="muted" style="font-size:11.5px">${formatDate(p.created_at)}</div></div>
+    </div>
+  `).join("") : `<div class="empty">لا توجد نشاطات مسجلة مؤخرًا.</div>`;
+}
+
+function renderLatestPosts() {
+  const arr = posts.slice(0, 4);
+  $("latestPosts").innerHTML = arr.length ? arr.map(p => `
+    <div class="activity">
+      <div class="mini">${icon(p.media_type === "video" ? "video" : "image")}</div>
+      <div style="flex:1"><strong>${esc(p.title||"بدون عنوان")}</strong><div class="muted" style="font-size:11.5px">${Number(p.views_count||0)} مشاهدة</div></div>
+    </div>
+  `).join("") : `<div class="empty">لا توجد منشورات.</div>`;
+}
+
+async function renderTodayTasks() {
+  const tasks = await safeSelect("tasks", "*", "created_at");
+  if(!tasks) {
+    $("todayTasks").innerHTML = `<div class="empty">جدول المهام (tasks) غير موجود بـ Supabase.</div>`;
+    return;
+  }
+  $("todayTasks").innerHTML = tasks.length ? tasks.slice(0, 4).map(t => `
+    <div class="activity">
+      <div class="mini">${icon(t.is_done ? "check-circle-2" : "circle")}</div>
+      <div><strong>${esc(t.title||"مهمة")}</strong><div class="muted" style="font-size:11.5px">${esc(t.priority||"عادية")}</div></div>
+    </div>
+  `).join("") : `<div class="empty">لا توجد مهام اليوم.</div>`;
+}
+
+/* Smart Assistant */
+function askSmartAssistant() {
+  const msg = `المساعد الذكي:\n- إجمالي العقارات: ${properties.length}\n- المنشورات: ${posts.length}\n- طلبات العملاء CRM: ${leads ? leads.length : 'جدول leads غير مفعل'}`;
+  openModal(`
+    <div class="modal-head"><h3>المساعد الإداري الذكي</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div style="white-space:pre-wrap;line-height:1.7;font-weight:600">${esc(msg)}</div>
+  `);
+}
+
+/* Posts System & Meta Composer */
+async function loadPosts() {
+  posts = await safeSelect("posts", "*", "created_at") || [];
+  renderPosts();
+}
+
+function renderPosts() {
+  const q = ($("postSearch")?.value || "").toLowerCase();
+  const st = $("postStatusFilter")?.value || "all";
+  let arr = posts.filter(p => (`${p.title||""} ${p.content||""}`).toLowerCase().includes(q));
+  if(st !== "all") arr = arr.filter(p => (p.status || (p.is_published!==false?'published':'draft')) === st);
+
+  $("postsList").innerHTML = arr.length ? `
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>المنشور</th><th>الحالة</th><th>التصنيف</th><th>المشاهدات</th><th>التاريخ</th><th>الإجراءات</th></tr>
+        </thead>
+        <tbody>
+          ${arr.map(p => {
+            const statusLabel = p.status || (p.is_published!==false ? 'published' : 'draft');
+            return `
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    ${p.media_url ? `<img class="thumb" src="${esc(p.media_url)}">` : `<div class="thumb"></div>`}
+                    <div><strong>${esc(p.title||"بدون عنوان")}</strong><div class="muted" style="font-size:11px">${esc((p.content||"").slice(0, 50))}</div></div>
+                  </div>
+                </td>
+                <td><span class="badge ${statusLabel==='published'?'green':statusLabel==='draft'?'red':'blue'}">${statusLabel}</span></td>
+                <td>${esc(p.category||p.post_type||"—")}</td>
+                <td>${Number(p.views_count||0).toLocaleString()}</td>
+                <td>${formatDate(p.created_at)}</td>
+                <td>
+                  <div class="row-actions">
+                    <button class="small-btn" onclick='startEditPost(${JSON.stringify(p).replace(/'/g,"&#39;")})'>${icon("pencil")}</button>
+                    <button class="small-btn" onclick="confirmDeletePost('${esc(p.id)}')">${icon("trash-2")}</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  ` : `<div class="empty">${icon("newspaper")}<div>لا توجد منشورات مطابقة.</div></div>`;
+  refreshIcons();
+}
+
+function insertComposerTag(tag) {
+  const el = $("postContent");
+  el.value += " " + tag;
+  updatePostPreview();
+}
+
+function startEditPost(p) {
+  navigate("post-form");
+  $("editingPostId").value = p.id;
+  $("postTitle").value = p.title || "";
+  $("postContent").value = p.content || "";
+  $("postType").value = p.post_type || "خبر";
+  $("postCategory").value = p.category || "أخبار الشركة";
+  $("postLink").value = p.cta_url || p.link_url || "";
+  $("postCTA").value = p.cta_text || "";
+  $("postTags").value = Array.isArray(p.tags) ? p.tags.join(", ") : (p.tags || "");
+  $("composerHeading").textContent = "تعديل المنشور";
+  currentMediaUrl = p.media_url || null;
+  currentMediaType = p.media_type || "none";
+  selectedFile = null;
+  if(currentMediaUrl) {
+    $("previewBox").style.display = "block";
+    $("previewContent").innerHTML = currentMediaType === "video" ? `<video src="${esc(currentMediaUrl)}" controls></video>` : `<img src="${esc(currentMediaUrl)}">`;
+  }
+  updatePostPreview();
+}
+
+async function compressImageForUpload(file) {
+  if(!file || !file.type.startsWith("image/")) return new File([file], file.name || `media_${Date.now()}`, { type: file.type || "application/octet-stream", lastModified: Date.now() });
+  const originalName = file.name || `image_${Date.now()}.jpg`;
+  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  try {
+    if(typeof imageCompression !== "function") throw new Error("imageCompression unavailable");
+    const compressed = await imageCompression(file, {
+      maxSizeMB: 0.8,
+      maxWidthOrHeight: 1280,
+      useWebWorker: false,
+      fileType: file.type,
+      initialQuality: 0.85
+    });
+    return new File([compressed], originalName.replace(/\.[^.]+$/, "") + `_compressed.${ext}`, { type: file.type, lastModified: Date.now() });
+  } catch(e) {
+    console.warn("Compression failed; using original file", e);
+    return new File([file], originalName, { type: file.type, lastModified: file.lastModified || Date.now() });
+  }
+}
+
+async function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  currentMediaType = file.type.startsWith("video/") ? "video" : "image";
+  selectedFile = await compressImageForUpload(file);
+  const url = URL.createObjectURL(selectedFile);
+  $("previewBox").style.display = "block";
+  $("previewContent").innerHTML = currentMediaType === "video" ? `<video src="${url}" controls></video>` : `<img src="${url}">`;
+  refreshIcons();
+}
+
+function clearMedia() {
+  selectedFile = null; currentMediaUrl = null; currentMediaType = "none";
+  $("mediaFile").value = "";
+  $("previewBox").style.display = "none";
+  $("previewContent").innerHTML = "";
+}
+
+function formatStorageError(error, context) {
+  const e = error || {};
+  return `Storage upload failed:\nHTTP status: ${e.status || e.statusCode || "unknown"}\nName: ${e.name || "unknown"}\nCode: ${e.code || "unknown"}\nMessage: ${e.message || "unknown"}\nDetails: ${e.details || "unknown"}\nHint: ${e.hint || "unknown"}\nBucket: ${context.bucket}\nFile: ${context.fileName}\nType: ${context.fileType}\nSize: ${context.fileSize} bytes`;
+}
+
+async function uploadPostMedia(fileName, file) {
+  const uploadFile = new File([file], fileName, { type: file.type || "application/octet-stream", lastModified: Date.now() });
+  const context = { bucket: BUCKET_NAME, fileName, fileType: uploadFile.type, fileSize: uploadFile.size };
+  const result = await sb.storage.from(BUCKET_NAME).upload(fileName, uploadFile, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: uploadFile.type
+  });
+  if(result.error) throw Object.assign(result.error, { uploadContext: context });
+  return result;
+}
+
+/* REAL PUBLISHING PIPELINE WITH PROGRESS BAR 0% -> 100% */
+async function executePublishingPipeline(targetState) {
+  showErr("postError", "");
+  const title = $("postTitle").value.trim();
+  const content = $("postContent").value.trim();
+  const editId = $("editingPostId").value;
+
+  if(!title && !content) return showErr("postError", "يرجى كتابة عنوان أو محتوى للمنشور.");
+
+  const pBox = $("progressBox");
+  const pFill = $("progressBarFill");
+  const pText = $("progressStepText");
+  const pPercent = $("progressPercent");
+  const btnPublish = $("btnPublishNow");
+
+  pBox.style.display = "block";
+  btnPublish.disabled = true;
+
+  const setProgress = (percent, msg) => {
+    pFill.style.width = percent + "%";
+    pPercent.textContent = percent + "%";
+    pText.textContent = msg;
+  };
+
+  try {
+    setProgress(10, "10% — التحقق من البيانات المطلوبة...");
+    await new Promise(r => setTimeout(r, 200));
+
+    let mediaUrl = currentMediaUrl;
+
+    if(selectedFile) {
+      setProgress(30, "30% — معالجة الملف وضغطه...");
+      await new Promise(r => setTimeout(r, 200));
+
+      setProgress(50, "50% — رفع الملف إلى Supabase Storage...");
+      if(!selectedFile || !selectedFile.size || !selectedFile.type) throw new Error("ملف الوسائط غير صالح.");
+      const ext = (selectedFile.name||"file").split(".").pop().toLowerCase();
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2,7)}.${ext}`;
+      const up = await uploadPostMedia(fileName, selectedFile);
+
+      mediaUrl = sb.storage.from(BUCKET_NAME).getPublicUrl(fileName).data.publicUrl;
+      setProgress(75, "75% — تم تجهيز رابط الوسائط بنجاح...");
+    } else {
+      setProgress(70, "70% — معالجة المحتوى النصي...");
+    }
+
+    setProgress(85, "85% — حفظ المنشور في قاعدة البيانات...");
+    const isPublished = targetState === "published";
+    const payload = {
+      title, content,
+      media_type: currentMediaType,
+      media_url: mediaUrl,
+      is_published: isPublished,
+      category: $("postCategory").value,
+      post_type: $("postType").value,
+      status: targetState,
+      cta_text: $("postCTA").value || null,
+      cta_url: $("postLink").value.trim() || null,
+      link_url: $("postLink").value.trim() || null,
+      tags: $("postTags").value.split(",").map(x => x.trim()).filter(Boolean),
+      scheduled_at: targetState === "scheduled" && $("postScheduleDate").value ? new Date($("postScheduleDate").value).toISOString() : null,
+      published_at: isPublished ? new Date().toISOString() : null
+    };
+
+    const res = editId ? await sb.from("posts").update(payload).eq("id", editId) : await sb.from("posts").insert(payload);
+    if(res.error) throw res.error;
+
+    setProgress(100, "100% — تم انتشار المنشور بنجاح!");
+    await new Promise(r => setTimeout(r, 400));
+
+    toast("تم تنفيذ العملية بنجاح!");
+    resetPostForm();
+    await loadPosts();
+    navigate("posts");
+  } catch(e) {
+    showErr("postError", e.uploadContext ? formatStorageError(e, e.uploadContext) : "تعذر إكمال العملية: " + e.message);
+    toast("فشلت العملية!", "error");
+  } finally {
+    pBox.style.display = "none";
+    btnPublish.disabled = false;
+  }
+}
+
+function resetPostForm() {
+  $("editingPostId").value = "";
+  $("postTitle").value = "";
+  $("postContent").value = "";
+  $("postLink").value = "";
+  $("postCTA").value = "";
+  $("postTags").value = "";
+  $("composerHeading").textContent = "إنشاء منشور جديد";
+  clearMedia();
+  updatePostPreview();
+}
+
+function updatePostPreview() {
+  const t = $("postTitle").value.trim(), c = $("postContent").value.trim();
+  const url = currentMediaUrl || (selectedFile ? URL.createObjectURL(selectedFile) : null);
+  const cta = $("postCTA").value;
+
+  $("postPreviewBox").innerHTML = `
+    ${url ? (currentMediaType === "video" ? `<video src="${esc(url)}" controls style="width:100%;max-height:260px"></video>` : `<img src="${esc(url)}" style="width:100%;max-height:260px;object-fit:cover">`) : ""}
+    <div style="padding:16px">
+      <div class="muted" style="font-size:11px">${esc($("postCategory").value)} · ${esc($("postType").value)}</div>
+      <h3 style="margin:6px 0">${esc(t || "عنوان المنشور")}</h3>
+      <p style="white-space:pre-wrap;line-height:1.7;font-size:13px">${esc(c || "محتوى المنشور يظهر هنا...")}</p>
+      ${cta ? `<button class="btn btn-primary" style="margin-top:10px">${esc(cta)}</button>` : ""}
+    </div>
+  `;
+}
+
+["postTitle", "postContent", "postCTA", "postType", "postCategory"].forEach(id => {
+  document.addEventListener("input", e => { if(e.target.id === id) updatePostPreview(); });
+});
+
+async function confirmDeletePost(id) {
+  openConfirm("حذف المنشور", "هل أنت تأكد من رغبتك بمسح هذا المنشور نهائيًا؟", async () => {
+    const r = await sb.from("posts").delete().eq("id", id);
+    if(r.error) toast(r.error.message, "error");
+    else { toast("تم حذف المنشور"); loadPosts(); }
+  });
+}
+
+/* PROPERTIES */
+async function loadProperties() {
+  properties = await safeSelect("properties", "*", "created_at") || [];
+  renderProperties();
+}
+
+function renderProperties() {
+  const q = ($("propertySearch")?.value || "").toLowerCase();
+  const f = $("propertyFilter")?.value || "all";
+  let arr = properties.filter(p => (`${p.name||""} ${p.city||""}`).toLowerCase().includes(q));
+  if(f !== "all") arr = arr.filter(p => p.status === f);
+
+  $("propertiesList").innerHTML = arr.length ? `
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>العقار</th><th>النوع</th><th>السعر</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${arr.map(p => `
+            <tr>
+              <td><strong>${esc(p.name||"عقار")}</strong><div class="muted" style="font-size:11px">${esc(p.city||"")}</div></td>
+              <td>${esc(p.type||"—")}</td>
+              <td>${esc(p.price||"0")} ${esc(p.currency||"USD")}</td>
+              <td><span class="badge ${p.status==='متاح'?'green':'red'}">${esc(p.status||"—")}</span></td>
+              <td><button class="small-btn" onclick="confirmDeleteProperty('${esc(p.id)}')">${icon("trash-2")}</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  ` : `<div class="empty">لا توجد عقارات مسجلة بجدول properties.</div>`;
+  refreshIcons();
+}
+
+async function saveProperty() {
+  showErr("propertyError", "");
+  const payload = {
+    name: $("propName").value.trim(),
+    type: $("propType").value,
+    status: $("propStatus").value,
+    price: Number($("propPrice").value) || 0,
+    currency: $("propCurrency").value,
+    payment_method: $("propPayment").value,
+    area_size: Number($("propArea").value) || 0,
+    rooms: Number($("propRooms").value) || 0,
+    bathrooms: Number($("propBaths").value) || 0,
+    city: $("propCity").value,
+    area_name: $("propAreaName").value,
+    description: $("propDescription").value,
+    features: $("propFeatures").value.split("\n").filter(Boolean),
+    image_url: $("propImage").value,
+    video_url: $("propVideo").value,
+    is_published: $("propVisible").value === "true",
+    is_featured: $("propFeatured").value === "true"
+  };
+
+  try {
+    const r = await sb.from("properties").insert(payload);
+    if(r.error) throw r.error;
+    toast("تم إضافة العقار بنجاح");
+    navigate("properties");
+  } catch(e) {
+    showErr("propertyError", "فشل الحفظ: " + e.message);
+  }
+}
+
+async function confirmDeleteProperty(id) {
+  openConfirm("حذف العقار", "هل تريد حذف هذا العقار من قاعدة البيانات؟", async () => {
+    const r = await sb.from("properties").delete().eq("id", id);
+    if(r.error) toast(r.error.message, "error");
+    else { toast("تم الحذف"); loadProperties(); }
+  });
+}
+
+/* OTHER MODULES (PROJECTS, LEADS, COMMENTS, TASKS, ANALYTICS, MEDIA) */
+async function loadProjects() {
+  projects = await safeSelect("projects", "*", "created_at");
+  $("projectsList").innerHTML = projects?.length ? `
+    <div class="table-wrap"><table class="table"><thead><tr><th>المشروع</th><th>الموقع</th><th>الحالة</th></tr></thead>
+    <tbody>${projects.map(p => `<tr><td><strong>${esc(p.name||"—")}</strong></td><td>${esc(p.location||"—")}</td><td>${esc(p.status||"—")}</td></tr>`).join("")}</tbody></table></div>
+  ` : `<div class="empty">لا توجد مشاريع بجدول projects.</div>`;
+  refreshIcons();
+}
+
+async function loadLeads() {
+  leads = await safeSelect("leads", "*", "created_at");
+  $("leadsList").innerHTML = leads?.length ? `
+    <div class="table-wrap"><table class="table"><thead><tr><th>العميل</th><th>الهاتف</th><th>الحالة</th></tr></thead>
+    <tbody>${leads.map(l => `<tr><td><strong>${esc(l.name||"—")}</strong></td><td>${esc(l.phone||"—")}</td><td>${esc(l.status||"جديد")}</td></tr>`).join("")}</tbody></table></div>
+  ` : `<div class="empty">جدول العملاء (leads) غير متوفر بـ Supabase.</div>`;
+  refreshIcons();
+}
+
+async function loadComments() {
+  comments = await safeSelect("comments", "*", "created_at");
+  $("commentsList").innerHTML = comments?.length ? `
+    <div class="table-wrap"><table class="table"><thead><tr><th>المستخدم</th><th>التعليق</th></tr></thead>
+    <tbody>${comments.map(c => `<tr><td>${esc(c.user_name||"مستخدم")}</td><td>${esc(c.content||"")}</td></tr>`).join("")}</tbody></table></div>
+  ` : `<div class="empty">لا توجد تعليقات بجدول comments.</div>`;
+  refreshIcons();
+}
+
+async function loadTasks() {
+  const tasks = await safeSelect("tasks", "*", "created_at");
+  $("taskFullDate").textContent = new Date().toLocaleDateString("ar-SY", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  $("tasksList").innerHTML = tasks?.length ? tasks.map(t => `
+    <div class="activity"><div class="mini">${icon(t.is_done ? "check-circle-2" : "circle")}</div><div style="flex:1"><strong>${esc(t.title||"مهمة")}</strong></div></div>
+  `).join("") : `<div class="empty">لا توجد مهام حالية.</div>`;
+  refreshIcons();
+}
+
+function openAddTaskModal() {
+  openModal(`
+    <div class="modal-head"><h3>إضافة مهمة جديدة</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <div class="field"><label>عنوان المهمة</label><input id="taskInput"></div>
+    <button class="btn btn-primary" style="margin-top:14px;width:100%" onclick="saveTask()">حفظ المهمة</button>
+  `);
+}
+
+async function saveTask() {
+  const title = $("taskInput").value.trim();
+  if(!title) return;
+  try {
+    const r = await sb.from("tasks").insert({ title, is_done: false });
+    if(r.error) throw r.error;
+    closeModal();
+    toast("تم إضافة المهمة");
+    loadTasks();
+  } catch(e) {
+    toast("تعذر الحفظ: " + e.message, "error");
+  }
+}
+
+async function loadAnalytics() {
+  await loadPosts();
+  const ctx = $("analyticsChart").getContext("2d");
+  if(analyticsChart) analyticsChart.destroy();
+  analyticsChart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: ["إجمالي المشاهدات", "المنشورات"],
+      datasets: [{ label: "العدد", data: [posts.reduce((a,p)=>a+Number(p.views_count||0),0), posts.length], backgroundColor: "#284b9b" }]
+    },
+    options: { responsive: true, maintainAspectRatio: false }
+  });
+}
+
+async function loadMedia() {
+  await loadPosts();
+  const arr = posts.filter(p => p.media_url);
+  $("mediaList").innerHTML = arr.length ? `
+    <div class="grid cols2">
+      ${arr.map(p => `
+        <div class="card" style="margin:0">
+          <img src="${esc(p.media_url)}" style="width:100%;height:150px;object-fit:cover;border-radius:10px">
+          <strong style="display:block;margin-top:8px">${esc(p.title||"وسائط")}</strong>
+          <button class="btn" style="margin-top:6px;width:100%" onclick="navigator.clipboard.writeText('${esc(p.media_url)}');toast('تم نسخ الرابط')">نسخ الرابط</button>
+        </div>
+      `).join("")}
+    </div>
+  ` : `<div class="empty">لا توجد وسائط مرفوعة مسبقًا.</div>`;
+  refreshIcons();
+}
+
+function loadNotifications() {
+  $("notificationsList").innerHTML = `<div class="activity"><div class="mini">${icon("bell")}</div><div><strong>مركز الإشعارات جاهز</strong><div class="muted">يقرأ التنبيهات فور ربط جدول notifications.</div></div></div>`;
+  refreshIcons();
+}
+
+function loadUsers() {
+  $("usersList").innerHTML = `<div class="empty">يتم استخدام Supabase Auth الحالي مع تشغيل أدوار النظام.</div>`;
+}
+
+/* Modals, Overlays & Command Center */
+function openModal(html) { $("modal").innerHTML = html; $("modalOverlay").style.display = "flex"; refreshIcons(); }
+function closeModal() { $("modalOverlay").style.display = "none"; }
+
+function openConfirm(title, msg, fn) {
+  openModal(`
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="close" onclick="closeModal()">${icon("x")}</button></div>
+    <p style="color:var(--muted);font-size:13px">${esc(msg)}</p>
+    <div class="actions" style="margin-top:16px">
+      <button class="btn btn-danger" id="confirmBtn">تأكيد</button>
+      <button class="btn" onclick="closeModal()">إلغاء</button>
+    </div>
+  `);
+  $("confirmBtn").onclick = async () => { closeModal(); await fn(); };
+}
+
+function openCommand() { $("command").style.display = "flex"; $("commandInput").value=""; $("commandInput").focus(); renderCommand(""); }
+function closeCommand() { $("command").style.display = "none"; }
+function globalSearch(v) { if(v.length>1) openCommand(); if($("commandInput")){ $("commandInput").value=v; renderCommand(v); } }
+
+function renderCommand(q) {
+  q = (q||"").toLowerCase();
+  const items = [
+    ["الرئيسية", "dashboard", "layout-dashboard"],
+    ["إنشاء منشور جديد", "post-form", "square-pen"],
+    ["إدارة المنشورات", "posts", "newspaper"],
+    ["المخزون العقاري", "properties", "house"],
+    ["إضافة عقار", "property-form", "plus-square"],
+    ["المشاريع", "projects", "landmark"],
+    ["العملاء CRM", "leads", "users-round"],
+    ["المهام والتقويم", "tasks", "list-checks"],
+    ["الإحصائيات", "analytics", "chart-no-axes-combined"]
+  ].filter(x => x[0].toLowerCase().includes(q));
+
+  $("commandResults").innerHTML = items.map(x => `
+    <div class="result" onclick="closeCommand();navigate('${x[1]}')">
+      ${icon(x[2])} <strong>${x[0]}</strong>
+    </div>
+  `).join("") || `<div class="empty">لا توجد نتائج.</div>`;
+  refreshIcons();
+}
+
+$("commandInput").addEventListener("input", e => renderCommand(e.target.value));
+
+document.addEventListener("keydown", e => {
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCommand(); }
+  if(e.key === "Escape") { closeCommand(); closeModal(); }
+});
+
+/* Init App */
+document.addEventListener("DOMContentLoaded", () => {
+  refreshIcons();
+  checkAdminSession();
+  $("adminPassword").addEventListener("keydown", e => { if(e.key === "Enter") adminLogin(); });
+});
+</script>
+</body>
+</html>
